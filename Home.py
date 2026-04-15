@@ -21,14 +21,46 @@ load_dotenv()
 log.info("✨ Environment variables loaded")
 
 st.set_page_config (layout='wide')
+def create_gemini_model() -> Any:
+    """Create a Gemini model using supported candidates for the current API key."""
+    genai.configure(api_key=os.getenv('GEMINI_API_KEY')) # type: ignore
+
+    preferred_model = os.getenv('GEMINI_MODEL', 'gemini-2.5-flash')
+    candidate_models = [
+        preferred_model,
+        'gemini-2.5-flash',
+        'gemini-2.5-pro',
+        'gemini-2.0-flash',
+        'gemini-1.5-flash',
+        'gemini-flash-latest',
+        'gemini-pro-latest',
+    ]
+
+    unique_candidates: list[str] = []
+    for model_name in candidate_models:
+        if model_name and model_name not in unique_candidates:
+            unique_candidates.append(model_name)
+
+    available_models = {
+        model.name
+        for model in genai.list_models() # type: ignore
+        if 'generateContent' in getattr(model, 'supported_generation_methods', [])
+    }
+
+    for candidate in unique_candidates:
+        if candidate in available_models or f'models/{candidate}' in available_models:
+            return genai.GenerativeModel(candidate) # type: ignore
+
+    fallback = unique_candidates[0]
+    log.warning(f"⚠️ No direct candidate match found in list_models; falling back to {fallback}")
+    return genai.GenerativeModel(fallback) # type: ignore
 
 # Configure Gemini AI
 @st.cache_resource
 def get_gemini_model() -> Any:
     """Cache Gemini AI configuration"""
     try:
-        genai.configure(api_key=os.getenv('GEMINI_API_KEY')) # type: ignore
-        model: Any = genai.GenerativeModel('gemini-1.5-flash') # type: ignore
+        model: Any = create_gemini_model()
         log.info("🤖 Gemini AI configured successfully")
         return model
     except Exception as e:
@@ -761,8 +793,7 @@ def get_sheet_url() -> str:
 
 @st.cache_resource  # Cache for the entire session
 def initialize_gemini() -> Any:
-    genai.configure(api_key=os.getenv('GEMINI_API_KEY')) # type: ignore
-    return genai.GenerativeModel('gemini-1.5-flash') # type: ignore
+    return create_gemini_model()
 
 @st.cache_data
 def get_subcategories(trans_type: str, category: str) -> list[str]:

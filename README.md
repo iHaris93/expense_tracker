@@ -48,7 +48,7 @@ A modern, AI-powered expense tracking application built with Streamlit that help
 ### Prerequisites
 
 1. **Python Environment:**
-   - Python 3.8 or higher
+   - Python 3.11 or higher
    - pip package manager
 
 2. **Google Cloud Setup:**
@@ -96,6 +96,7 @@ A modern, AI-powered expense tracking application built with Streamlit that help
    GOOGLE_SHEETS_CREDENTIALS=path/to/your/credentials.json
    GOOGLE_SHEET_ID=your_google_sheet_id
    GEMINI_API_KEY=your_gemini_api_key
+   DEFT_ENV=local
    ```
 
 5. **Initialize Google Sheet:**
@@ -123,6 +124,22 @@ A modern, AI-powered expense tracking application built with Streamlit that help
    - Check if the chat interface appears
    - Try adding a sample transaction
    - Verify if the analytics tabs are working
+
+### Deft Scaffold (Quick Start)
+
+The repository includes an initial Deft scaffold in `deft/contracts.py` to provide:
+
+- Runtime environment contract (`local`, `staging`, `production`)
+- Lifecycle phase contract (`setup`, `validate`, `run`, `deploy`)
+- Required environment validation before runtime operations
+
+Install development tooling and run the baseline checks:
+
+```bash
+uv sync --extra dev
+uv run pytest
+uv run python -m compileall deft tests
+```
 
 ## 🔧 Configuration
 
